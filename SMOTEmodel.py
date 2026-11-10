@@ -4,6 +4,7 @@ import os
 import pandas as pd
 import numpy as np 
 
+from sklearn.neighbors import NearestNeighbors
 from scipy.sparse import issparse
 from sklearn.preprocessing import StandardScaler
 from imblearn.over_sampling import RandomOverSampler, SMOTE
