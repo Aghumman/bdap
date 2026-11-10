@@ -186,31 +186,53 @@ print("original:", original_transaction_amount.quantile([0.25, 0.50, 0.75, 0.90,
 print("\nNoisy quantiles:", transaction_with_noise.quantile([0.25, 0.50, 0.75, 0.90, 0.95]))
 
 #5: create "fake" data point. Use alogirhtm
-def SMOTE(training_features, training_labels, percent_smote, k_neighbors):
+def SMOTE(training_features, training_labels, k_neighbors):
     #get minority class rows
     fraud_data = training_features[training_labels == 1]
+    legit_data = training_features[training_labels == 0]
 
-    #get refature values 
-    if percent_smote < 100:
-        random_labels = training_labels.random()
-        training_labels = (percent_smote/100) * percent_smote
-        percent_smote = 100
-    percent_smote = (int)(percent_smote/100)
-
+    #find amounts for each class
     minority_class_amount = len(fraud_data)
-    
-    for i in range(1, minority_class_amount):
-        current_features = fraud_data.iloc[i]
-        
+    majority_class_amount = len(legit_data)
+    amount_to_add = majority_class_amount - minority_class_amount
+
+    synthetic_fraud_data = []
+
+    #loop through data to add
+    for i in range(amount_to_add):
+        current_features = fraud_data.random.choice(amount_to_add)
+
+        random_fraud_transaction_data_index = np.random.choice(minority_class_amount)
+        random_fraud = fraud_data.iloc[random_fraud_transaction_data_index]
+        random_fraud_data = random_fraud.fit(training_features, 1)
+
         #find distance for k nearest neighbors
-        distances, indices = fraud_data[i].kneighbors(fraud_data[0:i])
+        current_data = random_fraud.NearestNeighbors()
+        current_data = current_data.fit(training_features, training_labels)
+
+        distances, indices = current_data.kneighbors.iloc[i]
         random_neighbor_index = np.random.choice(indices[0])
+
+        #get a neighbor from original data
         random_neighbor = fraud_data.iloc[random_neighbor_index]
 
         #neighbor features
         random_neighbor_features = random_neighbor
 
         #distance
-        current_distance = random_neighbor_features - current_features  
+        current_distance = random_neighbor_features - current_features
 
-    #left off here
+        #create point at original place + distance
+        random_gap = np.random.random()
+        new_data_point = current_features + (random_gap * current_distance)
+
+        #add to transaction
+        synthetic_fraud_data.append(new_data_point)
+        synthetic_fraud_df = pd.DataFrame(synthetic_fraud_data, columns=training_features.columns)
+
+        #features for fake data
+        new_training_features = pd.concat([training_features, synthetic_fraud_df], ignore_index=True)
+        synethetic_label = pd.Series([1] * len(synthetic_fraud_df))
+        new_training_labels = pd.concat([training_labels.reset_index(drop=True), synethetic_label], ignore_index=True)
+
+        return new_training_features, new_training_labels
