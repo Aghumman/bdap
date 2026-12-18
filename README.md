@@ -22,6 +22,12 @@ Our reproduction focuses on four machine learning algorithms evaluated in the or
 - Decision Tree (DT)
 - Random Forest (RF)
 
+### Reference GitHub Repository
+
+The following repository was used as a reference for the baseline implementation:
+
+[Credit Card Fraud Detection Repository](https://github.com/G5Vicky/Credit_card_fraud_detection_repo)
+
 ## Datasets
 
 This project uses two fraud detection datasets to evaluate model performance and generalization across different data distributions.
