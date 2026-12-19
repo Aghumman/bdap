@@ -1,6 +1,6 @@
 
 # Credit Card Fraud Detection
-
+### The credit_card_fraud_final_report.pdf contains more details for the project
 ## Project Overview
 
 This project evaluates machine learning algorithms for credit card fraud detection, with a focus on class imbalance, model generalization, and differential privacy.
